@@ -1,105 +1,107 @@
 # Cámara de Comercio La Maná
 
-Sitio web institucional de la **Cámara de Comercio del Cantón La Maná** (Cotopaxi, Ecuador), fundada en 1994.
-Presenta la institución, un directorio de empresas afiliadas y un formulario de contacto y afiliación.
+Sitio institucional y directorio empresarial de la Cámara de Comercio del Cantón La Maná, Cotopaxi, Ecuador.
 
-> Proyecto estático de un solo archivo (`index.html`): sin build, sin dependencias, listo para desplegar.
+## Componentes
 
-## Módulos
+- `index.html`: sitio público, directorio de empresas, información institucional y formularios.
+- `admin.html`: panel para que usuarios autorizados administren empresas e información del sitio.
+- `config.js`: URL de Supabase, clave pública `publishable` y teléfono de WhatsApp.
+- `supabase/migrations/`: cambios versionados de tablas, políticas, permisos y contenido inicial.
+- `netlify.toml`: publicación estática desde la carpeta raíz.
+- `assets/`: imágenes y recursos del sitio.
 
-| Sección | Qué incluye |
-|---|---|
-| **Inicio** | Portada, cifras clave, directorio, historia y línea de tiempo, datos del cantón, estructura directiva, valores y respaldo institucional |
-| **Empresas** | Directorio con búsqueda y filtros por categoría (estados de carga, error y sin resultados) |
-| **Sobre Nosotros** | Historia, misión, visión, impacto, valores, pilares, derechos y obligaciones de los socios, preguntas frecuentes |
-| **Contacto** | Formulario con validación, datos de contacto, horario, redes y mapa |
-| **Legal** | Política de privacidad y términos de uso |
+No hay un proceso de compilación: Netlify publica los archivos tal como están.
 
-## Características
+## Acceso y seguridad
 
-- Identidad visual basada en el logo de la Cámara (azul, rojo y dorado) sobre fondo blanco.
-- Respaldo institucional de la **Universidad Técnica de Cotopaxi, Extensión La Maná**.
-- Efecto *liquid glass* en los formularios y filtros.
-- Spinner de carga con el logo de la UTC y animación de pulso.
-- Cursor rubí 3D con efecto de seguimiento (solo con mouse; se desactiva en pantallas táctiles).
-- Transiciones suaves al pasar el cursor y al cambiar de sección; respeta `prefers-reduced-motion`.
-- Navegación por hash (`#inicio`, `#empresas`, `#nosotros`, `#contacto`), responsive y accesible (foco visible, etiquetas ARIA).
-- Logos embebidos en el HTML: no depende de servidores de imágenes. Los originales están en `assets/`.
-
-## Estructura
-
-```
-.
-├── index.html            # Sitio completo (HTML + CSS + JS)
-├── config.js             # Claves públicas de Supabase y WhatsApp
-├── netlify.toml          # Configuración de Netlify
-├── assets/               # Logos originales (Cámara y UTC)
-├── database/schema.sql   # Tablas, seguridad (RLS) y datos de ejemplo
-└── README.md
-```
+- El sitio principal debe estar disponible sin iniciar sesión.
+- El panel `/admin.html` autentica a sus usuarios con Supabase Auth y comprueba que estén autorizados en `public.admin_users`.
+- La clave `sb_publishable_...` de `config.js` es pública por diseño; las políticas RLS de Supabase limitan lo que puede hacer cada usuario.
+- Nunca guardar en este repositorio contraseñas, tokens personales ni claves `service_role` o `sb_secret_...`.
+- En Netlify, el proyecto debe tener el acceso del sitio en **Public** y finalizar la acción **Make public**. La autenticación del panel se controla por separado en Supabase.
 
 ## Ejecutar en local
 
+Desde la carpeta del proyecto:
+
 ```bash
-npx serve .
+python3 -m http.server 8000
 ```
 
-## Puesta en marcha: Supabase + Netlify
+Abre `http://localhost:8000/` para el sitio y `http://localhost:8000/admin.html` para el panel. No uses `file://`: algunos enlaces y funciones de navegador requieren un servidor web.
 
-### 1. Base de datos (Supabase)
-1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. Abre **SQL Editor → New query**, pega el contenido de `database/schema.sql` y pulsa **Run**.
-3. En **Project Settings → API** copia la **Project URL** y la clave **anon / publishable**.
-4. Pégalas en `config.js`:
-   ```js
-   window.APP_CONFIG = { supabaseUrl: "https://xxxx.supabase.co", supabaseKey: "tu-clave-anon", whatsapp: "593980874890" };
+## Supabase
+
+La aplicación ya usa el proyecto Supabase `xawpkyvjdjkyibkulnew`. Las empresas y el contenido institucional se guardan directamente en la base de datos cuando un administrador los publica desde el panel. Esos cambios no requieren un `git push` ni un nuevo despliegue de Netlify.
+
+### Acceso inicial del administrador
+
+1. En Supabase, crea la cuenta en **Authentication → Users**.
+2. Copia el UUID de la cuenta.
+3. En **SQL Editor**, autoriza esa cuenta:
+
+   ```sql
+   insert into public.admin_users (user_id, display_name, role)
+   values ('UUID-DEL-USUARIO', 'Administrador', 'admin');
    ```
 
-La clave anon es pública por diseño: la seguridad la da Row Level Security (el público solo lee empresas activas y envía mensajes; no puede leer los mensajes). **Nunca** uses la clave `service_role` en el sitio.
+Usa una cuenta distinta por cada persona administradora. No compartas contraseñas por GitHub.
 
-### 2. Hosting (Netlify)
-1. En [app.netlify.com](https://app.netlify.com): **Add new site → Import an existing project → GitHub** y elige este repositorio.
-2. Rama de producción: `main`. Build command: vacío. Publish directory: `.`
-3. **Deploy**.
+### Cambios de base de datos
 
-### 3. Flujo de trabajo: probar antes de publicar
-- `main` = producción (sitio público).
-- `develop` = pruebas. En Netlify: **Site configuration → Build & deploy → Branches and deploy contexts → Branch deploys → Let me add individual branches** y agrega `develop`. Tendrá su propia URL: `https://develop--NOMBRE-DEL-SITIO.netlify.app`.
+Los cambios a tablas, políticas o funciones van en archivos nuevos dentro de `supabase/migrations/`, con un nombre que comience con fecha y hora. Las migraciones existentes ya se aplicaron al proyecto remoto:
+
+- `20261214150000_business_directory_admin.sql`
+- `20261214170000_editable_site_content.sql`
+- `20261214180000_grant_rls_table_access.sql`
+
+Después de revisar una migración nueva, aplícala al proyecto vinculado con:
 
 ```bash
-git checkout develop            # trabajar en pruebas
-# ...reemplazar archivos...
-git add . && git commit -m "describe el cambio" && git push
-# abrir la URL de develop y revisar. Si todo está bien:
-git checkout main && git merge develop && git push   # publica en producción
+npx supabase db push --remote
 ```
 
-### Datos
-- **Empresas:** tabla `companies` (Supabase → Table Editor). Cambia `active` a `false` para ocultar una.
-- **Mensajes de contacto:** tabla `contact_messages` (solo visibles para ti en el panel de Supabase).
-- Sin `supabaseUrl` en `config.js`, el sitio usa datos de ejemplo y el formulario abre WhatsApp.
+No vuelvas a ejecutar `database/schema.sql` en producción: se conserva como referencia del esquema anterior. Evita cambiar el esquema directamente en el SQL Editor; registra los cambios como migraciones para que Git y la base de datos no se desincronicen.
 
-## Personalización
+## GitHub y Netlify
 
-- **Empresas:** edita la tabla `companies` en Supabase.
-- **Contacto y horario:** busca "Av. 19 de Mayo", el teléfono y el correo en `index.html`.
-- **Colores:** variables CSS al inicio de `<style>` (`--green`, `--red`, `--gold`, `--ink`).
+Conecta el proyecto existente de Netlify al repositorio desde **Project configuration → Developer settings → Continuous deployment → Repository → Link repository**. Selecciona GitHub y la rama de producción. Configura:
 
-## Pendientes
+- **Build command:** vacío.
+- **Publish directory:** `.` (carpeta raíz).
 
-- [ ] Cargar el directorio real de empresas afiliadas.
-- [ ] Unificar la fecha de fundación (el contenido original menciona 1 de septiembre, 30 de septiembre y 26 de octubre de 1994).
-- [ ] Revisar nombres de la directiva fundadora y de la estructura actual.
-- [ ] Sustituir los textos de privacidad y términos por los oficiales.
-- [ ] Crear el proyecto de Supabase y completar `config.js`.
-- [ ] Agregar la sección de testimonios.
+Una vez conectado, cada `git push` a la rama de producción genera un nuevo despliegue. Netlify también puede generar una vista previa para una rama de trabajo si se habilitan los *branch deploys* o las vistas previas de cambios.
 
-## Contenido y marcas
+### Subir esta versión en una rama nueva
 
-Los logos de la Cámara de Comercio y de la Universidad Técnica de Cotopaxi pertenecen a sus respectivas instituciones.
+La carpeta de trabajo no necesariamente es un clon del repositorio. Si GitHub ya tiene la primera versión, clona el repositorio en otra carpeta y copia allí los archivos actualizados de este proyecto, sin copiar `node_modules/` ni `supabase/.temp/`. Luego, desde la carpeta clonada:
 
-## Mantenimiento
+```bash
+git switch -c feature/panel-administracion
+git add README.md .gitignore admin.html index.html config.js netlify.toml assets supabase
+git commit -m "Actualiza el panel y el contenido institucional"
+git push -u origin feature/panel-administracion
+```
 
-Repositorio mantenido por [digitalassets-AI](https://github.com/digitalassets-AI).
-# Camara-de-Comercio
-# Camara-de-Comercio
+Revisa esa rama y abre un *pull request* hacia la rama de producción cuando esté lista. Al integrar el cambio, Netlify desplegará la nueva versión si está conectado al repositorio. Cambia `feature/panel-administracion` si la Cámara usa otro nombre de rama.
+
+Un `git push` despliega el sitio; no aplica por sí solo migraciones de base de datos. Para esta configuración, aplica las migraciones nuevas con Supabase CLI después de revisarlas. No automatices migraciones contra producción hasta tener un flujo de aprobación.
+
+## Estructura de datos
+
+- `companies`: fichas del directorio; solo las activas y publicadas aparecen en el sitio.
+- `categories`: categorías empresariales.
+- `company_photos`: imágenes asociadas a empresas.
+- `site_content`: textos, imágenes y secciones institucionales editables.
+- `admin_users`: cuentas autorizadas para administrar.
+- `contact_messages` y `membership_applications`: solicitudes recibidas mediante los formularios.
+
+Las imágenes públicas se guardan en el bucket `company-photos`. No subas documentos privados de afiliación a ese bucket.
+
+## Revisión antes de publicar
+
+- Confirma que el sitio abre sin iniciar sesión y que `/admin.html` solicita credenciales.
+- Verifica que la cuenta administradora figure en `admin_users`.
+- Revisa el contenido institucional y reemplaza textos o cifras provisionales por información oficial.
+- Confirma que los datos y las fotos de las empresas tengan autorización para publicación.
