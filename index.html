@@ -170,7 +170,11 @@ nav a.navcta:hover .ar{transform:translateX(5px)}
 .heroimg{position:relative;padding-bottom:30px}
 .heroimg::before{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:rgba(206,65,58,.1)}
 .heroimg::after{content:"";position:absolute;right:48px;bottom:0;width:84px;height:84px;border-radius:50%;background:rgba(39,62,132,.12)}
-.heroimg .photo{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:70% 30%;border-radius:24px;box-shadow:0 26px 54px rgba(27,42,94,.22)}
+.hero-media{position:relative;z-index:1;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:24px;background:var(--tint);box-shadow:0 26px 54px rgba(27,42,94,.22)}
+.hero-media .photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:70% 30%;border-radius:24px}
+.hero-video{opacity:0;transition:opacity .28s ease}
+.hero-media.is-playing .hero-video{opacity:1}
+.hero-media.is-playing .hero-poster{opacity:0}
 .badge{position:absolute;z-index:2;left:-28px;bottom:0;display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 22px 14px 14px;box-shadow:0 18px 40px rgba(27,42,94,.18);transition:transform .35s cubic-bezier(.22,.8,.3,1)}
 .badge:hover{transform:translateY(-4px)}
 .badge .ico{margin:0;background:rgba(206,65,58,.1);color:var(--red);width:56px;height:56px}
@@ -223,6 +227,21 @@ html.hascur input,html.hascur textarea{cursor:text!important}
 html,body{background:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#fff;--tint:#f2f4fa;--surface:#fff;--ink:#1b2a5e;--muted:#565a78;--green:#273e84;--green-d:#1b2a5e;--red:#ce413a;--line:#e3e7f1;--on-green:#fff;--nav:#273e84}:root:not([data-theme="light"]) .glass{background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.3));border-color:rgba(255,255,255,.8)}.msg.err{color:#b3261e}}
 :root[data-theme="dark"]{--bg:#fff;--tint:#f2f4fa;--surface:#fff;--ink:#1b2a5e;--muted:#565a78;--green:#273e84;--green-d:#1b2a5e;--red:#ce413a;--line:#e3e7f1;--on-green:#fff;--nav:#273e84}
+/* Efectos ligeros del sitio público */
+.motion-heading{clip-path:inset(0 0 100% 0);transform:translate3d(0,12px,0);transition:transform .48s cubic-bezier(.2,.7,.2,1),clip-path .48s cubic-bezier(.2,.7,.2,1);will-change:transform,clip-path}
+.motion-heading.is-visible{clip-path:inset(0);transform:translate3d(0,0,0)}
+.motion-item{opacity:0;transform:translate3d(0,10px,0);transition:opacity .34s ease,transform .38s cubic-bezier(.2,.7,.2,1);transition-delay:var(--motion-delay,0ms);will-change:opacity,transform}
+.motion-item.motion-from-left{transform:translate3d(-22px,8px,0)}
+.motion-item.motion-from-right{transform:translate3d(22px,8px,0)}
+.motion-item.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.motion-parallax{will-change:transform}
+.card-carousel{grid-auto-flow:column;grid-auto-columns:minmax(260px,calc((100% - 40px)/3));grid-template-columns:none;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:4px 3px 18px}
+.card-carousel>.card{scroll-snap-align:start}
+.carousel-controls{display:flex;justify-content:flex-end;gap:8px;margin:-2px 2px 12px}
+.carousel-controls button{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font:700 1.25rem Figtree,sans-serif;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.carousel-controls button:hover{background:var(--green);border-color:var(--green);color:var(--on-green);transform:translateY(-2px)}
+@media (max-width:760px){.card-carousel{grid-auto-columns:minmax(82%,82%)}}
+@media (prefers-reduced-motion:reduce){.motion-heading,.motion-item,.motion-parallax{clip-path:none!important;opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important}}
 </style>
 </head>
 <body>
@@ -270,7 +289,7 @@ html,body{background:#fff}
 <div class="card stat"><span class="ico"><svg viewBox="0 0 24 24"><use href="#i-users"/></svg></span><strong>20+</strong><b>Miembros Activos</b><small>Red empresarial</small></div>
 <div class="card stat"><span class="ico"><svg viewBox="0 0 24 24"><use href="#i-trophy"/></svg></span><strong>25+</strong><b>Años de Experiencia</b><small>Respaldo y confianza</small></div>
 </div></div>
-<div class="heroimg"><img id="cms-home-image" class="photo" data-img="hero" alt="Equipo de empresarios trabajando juntos" width="980" height="382"><div class="badge"><span class="ico"><svg viewBox="0 0 24 24"><use href="#i-brief"/></svg></span><div><small>Red Empresarial</small><strong>Certificada</strong></div></div></div>
+<div class="heroimg"><div class="hero-media" id="hero-media"><video id="home-video" class="photo hero-video" autoplay muted loop playsinline preload="metadata" aria-label="Video de presentación de la Cámara de Comercio La Maná"><source src="assets/video-inicio-camara.mp4" type="video/mp4"></video><img id="cms-home-image" class="photo hero-poster" data-img="hero" alt="Equipo de empresarios trabajando juntos" width="980" height="382"></div><div class="badge"><span class="ico"><svg viewBox="0 0 24 24"><use href="#i-brief"/></svg></span><div><small>Red Empresarial</small><strong>Certificada</strong></div></div></div>
 </div></div>
 <section class="s"><div class="wrap">
 <h2 id="cms-heading-directory">Directorio empresarial</h2>
@@ -448,7 +467,7 @@ function show(){var h=(location.hash||"#inicio").slice(1);if(VIEWS.indexOf(h)<0)
 document.querySelectorAll("[data-view]").forEach(function(e){e.hidden=e.getAttribute("data-view")!==h});
 document.querySelectorAll("nav a").forEach(function(a){if(a.dataset.v===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 var v=document.querySelector("[data-view]:not([hidden])");v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter");
-window.scrollTo(0,0)}
+ window.scrollTo(0,0)}
 window.addEventListener("hashchange",show);show();
 // ====== CAPA DE DATOS: Supabase (REST) ======
 // Las claves públicas se configuran en config.js (window.APP_CONFIG). Con supabaseUrl vacío
@@ -534,6 +553,114 @@ document.addEventListener("mousedown",function(){tsc=.7});document.addEventListe
 document.documentElement.addEventListener("mouseleave",function(){cur.style.opacity=0;ring.style.opacity=0});
 document.documentElement.addEventListener("mouseenter",function(){if(on){cur.style.opacity=hid?0:1;ring.style.opacity=rm?0:1}});
 (function loop(){var k=rm?1:.16;rx+=(x-rx)*k;ry+=(y-ry)*k;sc+=(tsc-sc)*.2;ring.style.transform="translate3d("+rx+"px,"+ry+"px,0) scale("+sc+")";requestAnimationFrame(loop)})();
+})();
+</script>
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var video=document.getElementById("home-video"),videoFrame=document.getElementById("hero-media");
+  if(video&&videoFrame){
+    video.addEventListener("playing",function(){videoFrame.classList.add("is-playing")});
+    video.addEventListener("pause",function(){videoFrame.classList.remove("is-playing")});
+    function syncVideo(){
+      var home=!location.hash||location.hash==="#inicio";
+      if(reduce||!home){video.pause();return}
+      var play=video.play();
+      if(play&&play.catch)play.catch(function(){videoFrame.classList.remove("is-playing")});
+    }
+    window.addEventListener("hashchange",syncVideo);
+    syncVideo();
+  }
+  if(reduce||!window.IntersectionObserver)return;
+  var visibleObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting)return;
+      entry.target.classList.add("is-visible");
+      visibleObserver.unobserve(entry.target);
+    });
+  },{threshold:.06,rootMargin:"0px 0px -5% 0px"});
+  var parallaxImages=[],parallaxPending=false,updateTimer;
+
+  function revealItem(el,index){
+    if(el.dataset.motionItem)return;
+    el.dataset.motionItem="true";
+    el.classList.add("motion-item",index%2?"motion-from-right":"motion-from-left");
+    el.style.setProperty("--motion-delay",Math.min(index,5)*30+"ms");
+    visibleObserver.observe(el);
+  }
+
+  function setupCarousel(grid){
+    grid.classList.add("card-carousel");
+    if(grid.dataset.carouselReady)return;
+    grid.dataset.carouselReady="true";
+    var controls=document.createElement("div");
+    controls.className="carousel-controls";
+    controls.setAttribute("role","group");
+    controls.setAttribute("aria-label","Controles de tarjetas");
+    [["Anterior","←",-1],["Siguiente","→",1]].forEach(function(item){
+      var button=document.createElement("button");
+      button.type="button";
+      button.setAttribute("aria-label",item[0]);
+      button.textContent=item[1];
+      button.addEventListener("click",function(){
+        grid.scrollBy({left:grid.clientWidth*.84*item[2],behavior:reduce?"auto":"smooth"});
+      });
+      controls.appendChild(button);
+    });
+    grid.parentNode.insertBefore(controls,grid);
+  }
+
+  function animateVisibleView(){
+    var view=document.querySelector('[data-view]:not([hidden])');
+    if(!view)return;
+
+    view.querySelectorAll("h1,h2").forEach(function(el){
+      if(el.dataset.motionHeading)return;
+      el.dataset.motionHeading="true";
+      el.classList.add("motion-heading");
+      visibleObserver.observe(el);
+    });
+
+    view.querySelectorAll("#cms-timeline,#cms-stages,#cms-business-values").forEach(function(grid){setupCarousel(grid)});
+
+    view.querySelectorAll(".grid,.stats3,#cms-faq-items,#list").forEach(function(grid){
+      Array.prototype.forEach.call(grid.children,function(el,index){revealItem(el,index)});
+    });
+    view.querySelectorAll(".prose,.partner,.cta").forEach(function(el,index){revealItem(el,index)});
+
+    view.querySelectorAll("#home-video,#cms-home-image,#cms-institution-history img,#cms-about-history img").forEach(function(img){
+      if(img.dataset.motionParallax)return;
+      img.dataset.motionParallax="true";
+      img.classList.add("motion-parallax");
+      parallaxImages.push(img);
+    });
+    updateParallax();
+  }
+
+  function updateParallax(){
+    if(parallaxPending)return;
+    parallaxPending=true;
+    requestAnimationFrame(function(){
+      parallaxPending=false;
+      var height=window.innerHeight||1;
+      parallaxImages=parallaxImages.filter(function(img){return img.isConnected});
+      parallaxImages.forEach(function(img){
+        var rect=img.getBoundingClientRect();
+        if(rect.bottom<0||rect.top>height)return;
+        var progress=(height-rect.top)/(height+rect.height);
+        var offset=(.5-progress)*12;
+        img.style.transform="translate3d(0,"+offset.toFixed(1)+"px,0) scale(1.035)";
+      });
+    });
+  }
+
+  function scheduleAnimation(){clearTimeout(updateTimer);updateTimer=setTimeout(animateVisibleView,24)}
+  window.addEventListener("hashchange",scheduleAnimation);
+  window.addEventListener("scroll",updateParallax,{passive:true});
+  window.addEventListener("resize",updateParallax,{passive:true});
+  var observer=new MutationObserver(function(){scheduleAnimation()});
+  observer.observe(document.querySelector("main"),{childList:true,subtree:true});
+  animateVisibleView();
 })();
 </script>
 </body>
