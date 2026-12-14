@@ -38,14 +38,3 @@ create policy "Publico envia mensajes" on public.contact_messages
   for insert to anon, authenticated
   with check (char_length(name) <= 120 and char_length(email) <= 200
               and char_length(subject) <= 200 and char_length(message) <= 3000);
-
--- Datos de ejemplo (bórralos y reemplázalos por las empresas reales).
-insert into public.companies (name, category, city) values
-  ('Agroexportadora La Maná','Agro','La Maná'),
-  ('Cacao del Valle','Agro','La Maná'),
-  ('Ferretería Central','Comercio','La Maná'),
-  ('Supermercado Cotopaxi','Comercio','La Maná'),
-  ('Hotel Río Quindigua','Servicios','La Maná'),
-  ('Clínica Santa Marta','Servicios','La Maná'),
-  ('Transportes Subtropical','Transporte','La Maná'),
-  ('Constructora 19 de Mayo','Construcción','La Maná');
